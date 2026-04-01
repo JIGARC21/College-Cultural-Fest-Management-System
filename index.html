@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSMU 2026 — Cultural Festival</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&amp;family=DM+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+html{scroll-behavior:smooth}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;transition:background .4s,color .4s}
+h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
+
+/* Theme variables */
+:root{
+--bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;--text:#e8e6f0;--text2:#9d9baf;
+--accent:#c084fc;--accent2:#818cf8;--accent3:#f472b6;
+--card:#15152080;--border:#2a2a3a;
+}
+.light-mode{
+--bg:#f5f3ff;--bg2:#ede9fe;--bg3:#ffffff;--text:#1e1b4b;--text2:#4c4680;
+--accent:#7c3aed;--accent2:#4f46e5;--accent3:#db2777;
+--card:#ffffff;--border:#ddd6fe;
+}
+body{background:var(--bg);color:var(--text)}
+
+/* Loading screen */
+.loader-wrap{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .6s}
+.loader-wrap.hidden{opacity:0;pointer-events:none}
+.loader{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Navbar */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(20px);background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid var(--border);transition:all .3s}
+.navbar.scrolled{box-shadow:0 4px 30px rgba(0,0,0,.3)}
+
+/* Hero gradient mesh */
+.hero-mesh{position:absolute;inset:0;overflow:hidden;z-index:0}
+.hero-mesh::before{content:'';position:absolute;width:600px;height:600px;top:-200px;right:-100px;background:radial-gradient(circle,rgba(192,132,252,.15),transparent 70%);animation:float 8s ease-in-out infinite}
+.hero-mesh::after{content:'';position:absolute;width:500px;height:500px;bottom:-100px;left:-100px;background:radial-gradient(circle,rgba(129,140,248,.12),transparent 70%);animation:float 10s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(10px);transition:transform .3s,box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(192,132,252,.1);border-color:var(--accent)}
+
+/* Event category badges */
+.badge-cultural{background:linear-gradient(135deg,#c084fc20,#c084fc40);color:var(--accent);border:1px solid #c084fc40}
+.badge-technical{background:linear-gradient(135deg,#818cf820,#818cf840);color:var(--accent2);border:1px solid #818cf840}
+.badge-sports{background:linear-gradient(135deg,#f472b620,#f472b640);color:var(--accent3);border:1px solid #f472b640}
+
+/* Buttons */
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:10px 24px;border-radius:10px;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s;font-size:14px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(192,132,252,.3)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:10px 24px;border-radius:10px;font-weight:500;cursor:pointer;transition:all .2s;font-size:14px}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:#ef4444;color:#fff;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:12px;transition:background .2s}
+.btn-danger:hover{background:#dc2626}
+
+/* Form inputs */
+.form-input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.form-input:focus{outline:none;border-color:var(--accent)}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:4px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:28px;max-width:480px;width:100%;max-height:90%;overflow-y:auto;animation:modalIn .3s}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+
+/* Toast */
+.toast-container{position:fixed;top:80px;right:16px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:12px;font-size:13px;font-weight:500;animation:slideIn .3s;backdrop-filter:blur(10px);border:1px solid var(--border);background:var(--bg3);color:var(--text);max-width:320px}
+.toast.success{border-color:#22c55e40;color:#22c55e}
+.toast.error{border-color:#ef444440;color:#ef4444}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+/* Stars */
+.star{cursor:pointer;transition:color .2s;color:var(--border)}
+.star.active{color:#fbbf24}
+
+/* Chatbot */
+.chatbot-toggle{position:fixed;bottom:20px;right:20px;z-index:150;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 20px rgba(192,132,252,.3);transition:transform .2s}
+.chatbot-toggle:hover{transform:scale(1.1)}
+.chatbot-panel{position:fixed;bottom:80px;right:20px;z-index:150;width:340px;max-height:420px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;display:none;flex-direction:column;overflow:hidden}
+.chatbot-panel.open{display:flex}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.chat-msg{padding:8px 12px;border-radius:10px;font-size:13px;max-width:80%;line-height:1.5}
+.chat-msg.bot{background:var(--bg3);align-self:flex-start;color:var(--text)}
+.chat-msg.user{background:var(--accent);color:#fff;align-self:flex-end}
+
+/* Schedule table */
+.sched-table{width:100%;border-collapse:separate;border-spacing:0}
+.sched-table th{background:var(--bg3);color:var(--text2);padding:10px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:1px solid var(--border)}
+.sched-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);color:var(--text)}
+.sched-table tr:hover td{background:var(--card)}
+
+/* Gallery */
+.gallery-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 0}
+.gallery-track::-webkit-scrollbar{display:none}
+.gallery-item{min-width:280px;height:200px;border-radius:16px;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff;font-family:'Syne',sans-serif}
+
+/* FAQ */
+.faq-item{border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .3s}
+.faq-item.open{border-color:var(--accent)}
+.faq-header{padding:14px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;background:var(--card);transition:background .2s}
+.faq-header:hover{background:var(--bg3)}
+.faq-body{max-height:0;overflow:hidden;transition:max-height .3s;padding:0 18px}
+.faq-body.open{max-height:300px;padding:0 18px 14px}
+.faq-body p{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* Countdown */
+.countdown-box{display:inline-flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px;min-width:72px}
+.countdown-num{font-size:28px;font-weight:800;font-family:'Syne',sans-serif;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.countdown-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-top:4px}
+
+/* Section titles */
+.section-title{font-size:28px;font-weight:800;margin-bottom:8px;background:linear-gradient(135deg,var(--text),var(--text2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.section-sub{font-size:14px;color:var(--text2);margin-bottom:32px}
+
+/* Tab filters */
+.tab-btn{padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+
+/* Mobile nav */
+.mobile-menu{display:none;position:fixed;inset:0;z-index:99;background:var(--bg);padding:80px 24px 24px;flex-direction:column;gap:4px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{padding:14px 0;font-size:16px;font-weight:600;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border);transition:color .2s}
+.mobile-menu a:hover{color:var(--accent)}
+
+/* Seat indicator */
+.seat-bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
+.seat-fill{height:100%;border-radius:3px;transition:width .6s}
+
+/* Stagger animations */
+.stagger{opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.stagger.visible{opacity:1;transform:translateY(0)}
+
+/* Admin table */
+.admin-table{width:100%;border-collapse:collapse;font-size:13px}
+.admin-table th{text-align:left;padding:8px 12px;background:var(--bg3);color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.admin-table td{padding:8px 12px;border-bottom:1px solid var(--border)}
+
+/* Announcements ticker */
+.announce-item{padding:10px 16px;border-left:3px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;margin-bottom:8px;font-size:13px}
+.announce-item .time{font-size:11px;color:var(--text2)}
+
+/* Notification dot */
+.notif-dot{width:8px;height:8px;background:var(--accent3);border-radius:50%;position:absolute;top:-2px;right:-2px}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto" style="background:var(--bg)">
+   <!-- LOADER -->
+   <div class="loader-wrap" id="loader">
+    <div class="loader"></div>
+   </div><!-- TOAST CONTAINER -->
+   <div class="toast-container" id="toastContainer"></div><!-- NAVBAR -->
+   <nav class="navbar" id="navbar">
+    <div class="max-w-6xl mx-auto px-4 flex items-center justify-between" style="height:60px">
+     <a href="#home" class="flex items-center gap-2 text-decoration-none" style="color:var(--text)">
+      <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center">
+       <i data-lucide="sparkles" style="width:18px;height:18px;color:#fff"></i>
+      </div><span id="navTitle" style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px">Ecliptica</span> </a>
+     <div class="hidden md:flex items-center gap-6">
+      <a href="#home" class="nav-link" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s">Home</a> <a href="#events" class="nav-link" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s">Events</a> <a href="#schedule" class="nav-link" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s">Schedule</a> <a href="#gallery" class="nav-link" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s">Gallery</a> <a href="#faq" class="nav-link" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s">FAQ</a> <a href="#contact" class="nav-link" style="font-size:13px;color:var(--text2);text-decoration:none;transition:color .2s">Contact</a>
+     </div>
+     <div class="flex items-center gap-3">
+      <button onclick="toggleTheme()" class="btn-secondary" style="padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center"> <i data-lucide="moon" id="themeIcon" style="width:16px;height:16px"></i> </button>
+      <div style="position:relative">
+       <button onclick="showAuthModal()" id="userBtn" class="btn-primary" style="padding:8px 16px;font-size:13px;display:flex;align-items:center;gap:6px"> <i data-lucide="user" style="width:14px;height:14px"></i> <span id="userBtnText">Login</span> </button>
+      </div><button class="md:hidden btn-secondary" style="padding:8px;border-radius:8px" onclick="toggleMobileMenu()"> <i data-lucide="menu" style="width:18px;height:18px"></i> </button>
+     </div>
+    </div>
+   </nav><!-- MOBILE MENU -->
+   <div class="mobile-menu" id="mobileMenu">
+    <a href="#home" onclick="closeMobileMenu()">Home</a> <a href="#events" onclick="closeMobileMenu()">Events</a> <a href="#schedule" onclick="closeMobileMenu()">Schedule</a> <a href="#gallery" onclick="closeMobileMenu()">Gallery</a> <a href="#faq" onclick="closeMobileMenu()">FAQ</a> <a href="#contact" onclick="closeMobileMenu()">Contact</a> <a href="#" onclick="showDashboard();closeMobileMenu()">My Dashboard</a> <a href="#" onclick="showAdminPanel();closeMobileMenu()">Admin Panel</a>
+   </div><!-- ============ HERO ============ -->
+   <section id="home" style="position:relative;min-height:100%;display:flex;align-items:center;padding:100px 16px 60px">
+    <div class="hero-mesh"></div>
+    <div class="max-w-6xl mx-auto w-full" style="position:relative;z-index:1">
+     <div class="stagger" style="max-width:640px">
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--accent);margin-bottom:20px">
+       <i data-lucide="calendar" style="width:12px;height:12px"></i> <span>March 15-17, 2026</span>
+      </div>
+      <h1 id="heroTitle" style="font-size:clamp(36px,6vw,64px);font-weight:800;line-height:1.05;margin-bottom:12px">CSMU <span style="background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent">2026</span></h1>
+      <p id="heroTagline" style="font-size:clamp(16px,2.5vw,20px);color:var(--text2);margin-bottom:8px;font-weight:300">Where creativity meets chaos.</p>
+      <p id="heroSubtitle" style="font-size:14px;color:var(--text2);margin-bottom:32px;line-height:1.7;max-width:500px">Three days of electrifying performances, fierce competitions, and unforgettable memories at National Institute of Technology.</p><!-- Countdown -->
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px">
+       <div class="countdown-box"><span class="countdown-num" id="cdDays">00</span><span class="countdown-label">Days</span>
+       </div>
+       <div class="countdown-box"><span class="countdown-num" id="cdHours">00</span><span class="countdown-label">Hours</span>
+       </div>
+       <div class="countdown-box"><span class="countdown-num" id="cdMins">00</span><span class="countdown-label">Mins</span>
+       </div>
+       <div class="countdown-box"><span class="countdown-num" id="cdSecs">00</span><span class="countdown-label">Secs</span>
+       </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+       <a href="#events" class="btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Explore Events <i data-lucide="arrow-right" style="width:16px;height:16px"></i></a> <button class="btn-secondary" onclick="scrollToRegistration()">Register Now</button>
+      </div>
+     </div>
+    </div>
+   </section><!-- ============ ANNOUNCEMENTS ============ -->
+   <section id="announcements" style="padding:40px 16px 60px">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="section-title stagger">📢 Live Announcements</h2>
+     <p class="section-sub stagger">Stay updated with the latest fest news</p>
+     <div id="announceList" class="stagger" style="display:flex;flex-direction:column;gap:0"></div>
+    </div>
+   </section><!-- ============ EVENTS ============ -->
+   <section id="events" style="padding:40px 16px 60px">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="section-title stagger">Events</h2>
+     <p class="section-sub stagger">Filter, search, and register for your favorites</p><!-- Search + Filters -->
+     <div class="stagger" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;align-items:center">
+      <div style="position:relative;flex:1;min-width:200px">
+       <i data-lucide="search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text2)"></i> <input type="text" id="eventSearch" class="form-input" placeholder="Search events..." style="padding-left:36px" oninput="filterEvents()">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+       <button class="tab-btn active" data-filter="all" onclick="setFilter(this,'all')">All</button> <button class="tab-btn" data-filter="cultural" onclick="setFilter(this,'cultural')">Cultural</button> <button class="tab-btn" data-filter="technical" onclick="setFilter(this,'technical')">Technical</button> <button class="tab-btn" data-filter="sports" onclick="setFilter(this,'sports')">Sports</button>
+      </div>
+     </div>
+     <div id="eventsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+   </section><!-- ============ SCHEDULE ============ -->
+   <section id="schedule" style="padding:40px 16px 60px">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="section-title stagger">Schedule</h2>
+     <p class="section-sub stagger">Three action-packed days of events</p>
+     <div class="stagger" style="overflow-x:auto;border-radius:16px;border:1px solid var(--border)">
+      <table class="sched-table">
+       <thead>
+        <tr>
+         <th>Time</th>
+         <th>Day 1 — Mar 15</th>
+         <th>Day 2 — Mar 16</th>
+         <th>Day 3 — Mar 17</th>
+        </tr>
+       </thead>
+       <tbody>
+        <tr>
+         <td>9:00 AM</td>
+         <td>Opening Ceremony</td>
+         <td>Hackathon Begins</td>
+         <td>Sports Finals</td>
+        </tr>
+        <tr>
+         <td>11:00 AM</td>
+         <td>Dance Prelims</td>
+         <td>Singing Contest</td>
+         <td>Coding Finals</td>
+        </tr>
+        <tr>
+         <td>2:00 PM</td>
+         <td>Quiz Rounds</td>
+         <td>Drama Performances</td>
+         <td>Dance Finals</td>
+        </tr>
+        <tr>
+         <td>4:00 PM</td>
+         <td>Basketball Matches</td>
+         <td>Photography Walk</td>
+         <td>Art Exhibition</td>
+        </tr>
+        <tr>
+         <td>6:00 PM</td>
+         <td>Stand-up Comedy</td>
+         <td>Battle of Bands</td>
+         <td>Prize Ceremony</td>
+        </tr>
+        <tr>
+         <td>8:00 PM</td>
+         <td>DJ Night</td>
+         <td>Bonfire</td>
+         <td>Closing &amp; DJ Night</td>
+        </tr>
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </section><!-- ============ GALLERY ============ -->
+   <section id="gallery" style="padding:40px 16px 60px">
+    <div class="max-w-6xl mx-auto">
+     <h2 class="section-title stagger">Gallery</h2>
+     <p class="section-sub stagger">Moments from previous editions</p>
+     <div class="stagger">
+      <div class="gallery-track" id="galleryTrack"></div>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:16px">
+       <button class="btn-secondary" style="padding:8px 12px;border-radius:8px" onclick="scrollGallery(-1)"><i data-lucide="chevron-left" style="width:16px;height:16px"></i></button> <button class="btn-secondary" style="padding:8px 12px;border-radius:8px" onclick="scrollGallery(1)"><i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+      </div>
+     </div>
+    </div>
+   </section><!-- ============ FAQ ============ -->
+   <section id="faq" style="padding:40px 16px 60px">
+    <div class="max-w-4xl mx-auto">
+     <h2 class="section-title stagger">FAQ</h2>
+     <p class="section-sub stagger">Commonly asked questions</p>
+     <div id="faqList" class="stagger" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+   </section><!-- ============ CONTACT / FEEDBACK ============ -->
+   <section id="contact" style="padding:40px 16px 80px">
+    <div class="max-w-4xl mx-auto">
+     <h2 class="section-title stagger">Contact &amp; Feedback</h2>
+     <p class="section-sub stagger">We'd love to hear from you</p>
+     <div class="stagger grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card" style="padding:24px">
+       <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Send Feedback</h3>
+       <form onsubmit="submitFeedback(event)">
+        <div style="margin-bottom:12px"><label class="form-label">Name</label><input type="text" class="form-input" id="fbName" required>
+        </div>
+        <div style="margin-bottom:12px"><label class="form-label">Message</label><textarea class="form-input" id="fbMsg" rows="3" required></textarea>
+        </div>
+        <div style="margin-bottom:16px">
+         <label class="form-label">Rating</label>
+         <div id="starRating" style="display:flex;gap:4px;margin-top:4px"></div>
+        </div><button type="submit" class="btn-primary" style="width:100%">Submit Feedback</button>
+       </form>
+      </div>
+      <div class="card" style="padding:24px">
+       <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Contact Info</h3>
+       <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;gap:12px;align-items:start"><i data-lucide="map-pin" style="width:18px;height:18px;color:var(--accent);flex-shrink:0;margin-top:2px"></i>
+         <div>
+          <div style="font-size:14px;font-weight:600">
+           Venue
+          </div>
+          <div style="font-size:13px;color:var(--text2)">
+           CSMU Campus, Main Auditorium
+          </div>
+         </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:start"><i data-lucide="mail" style="width:18px;height:18px;color:var(--accent);flex-shrink:0;margin-top:2px"></i>
+         <div>
+          <div style="font-size:14px;font-weight:600">
+           Email
+          </div>
+          <div style="font-size:13px;color:var(--text2)">
+           csmu@college.edu
+          </div>
+         </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:start"><i data-lucide="phone" style="width:18px;height:18px;color:var(--accent);flex-shrink:0;margin-top:2px"></i>
+         <div>
+          <div style="font-size:14px;font-weight:600">
+           Phone
+          </div>
+          <div style="font-size:13px;color:var(--text2)">
+           +91 98765 43210
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- FOOTER -->
+   <footer style="padding:24px 16px;border-top:1px solid var(--border);text-align:center">
+    <p style="font-size:12px;color:var(--text2)">© 2026 CSMU — Central Student Management Unit. All rights reserved.</p>
+   </footer><!-- ============ MODALS ============ --> <!-- Auth Modal -->
+   <div class="modal-overlay" id="authModal">
+    <div class="modal-box">
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 id="authTitle" style="font-size:20px;font-weight:700">Login</h3><button onclick="closeModal('authModal')" style="background:none;border:none;cursor:pointer;color:var(--text)"><i data-lucide="x" style="width:20px;height:20px"></i></button>
+     </div>
+     <form onsubmit="handleAuth(event)">
+      <div id="authNameField" style="margin-bottom:12px;display:none"><label class="form-label">Full Name</label><input type="text" class="form-input" id="authName">
+      </div>
+      <div style="margin-bottom:12px"><label class="form-label">Email</label><input type="email" class="form-input" id="authEmail" required>
+      </div>
+      <div style="margin-bottom:16px"><label class="form-label">Password</label><input type="password" class="form-input" id="authPass" required>
+      </div><button type="submit" class="btn-primary" style="width:100%" id="authSubmitBtn">Login</button>
+     </form>
+     <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--text2)"><span id="authToggleText">Don't have an account?</span> <a href="#" onclick="toggleAuthMode(event)" style="color:var(--accent);text-decoration:none;font-weight:600" id="authToggleLink">Sign Up</a></p>
+    </div>
+   </div><!-- Registration Modal -->
+   <div class="modal-overlay" id="regModal">
+    <div class="modal-box">
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 style="font-size:20px;font-weight:700">Register for Event</h3><button onclick="closeModal('regModal')" style="background:none;border:none;cursor:pointer;color:var(--text)"><i data-lucide="x" style="width:20px;height:20px"></i></button>
+     </div>
+     <form onsubmit="handleRegistration(event)">
+      <div style="margin-bottom:12px"><label class="form-label">Full Name</label><input type="text" class="form-input" id="regName" required>
+      </div>
+      <div style="margin-bottom:12px"><label class="form-label">Email</label><input type="email" class="form-input" id="regEmail" required>
+      </div>
+      <div style="margin-bottom:12px"><label class="form-label">Phone</label><input type="tel" class="form-input" id="regPhone" required>
+      </div>
+      <div style="margin-bottom:16px"><label class="form-label">Event</label><input type="text" class="form-input" id="regEvent" readonly>
+      </div><input type="hidden" id="regEventId"> <button type="submit" class="btn-primary" style="width:100%">Confirm Registration</button>
+     </form>
+    </div>
+   </div><!-- Dashboard Modal -->
+   <div class="modal-overlay" id="dashModal">
+    <div class="modal-box" style="max-width:560px">
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 style="font-size:20px;font-weight:700">My Dashboard</h3><button onclick="closeModal('dashModal')" style="background:none;border:none;cursor:pointer;color:var(--text)"><i data-lucide="x" style="width:20px;height:20px"></i></button>
+     </div>
+     <div id="dashContent"></div>
+     <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn-secondary" onclick="logoutUser()">Logout</button>
+     </div>
+    </div>
+   </div><!-- Admin Modal -->
+   <div class="modal-overlay" id="adminModal">
+    <div class="modal-box" style="max-width:700px">
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 style="font-size:20px;font-weight:700">Admin Panel</h3><button onclick="closeModal('adminModal')" style="background:none;border:none;cursor:pointer;color:var(--text)"><i data-lucide="x" style="width:20px;height:20px"></i></button>
+     </div>
+     <div id="adminContent"></div>
+    </div>
+   </div><!-- CHATBOT --> <button class="chatbot-toggle" onclick="toggleChatbot()"><i data-lucide="message-circle" style="width:22px;height:22px"></i></button>
+   <div class="chatbot-panel" id="chatbot">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center">
+     <span>🤖 FestBot</span><button onclick="toggleChatbot()" style="background:none;border:none;cursor:pointer;color:var(--text)"><i data-lucide="x" style="width:16px;height:16px"></i></button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+     <div class="chat-msg bot">
+      Hey there! 👋 I'm FestBot. Ask me about events, schedule, venue, or registration!
+     </div>
+    </div>
+    <div style="padding:8px;border-top:1px solid var(--border);display:flex;gap:8px">
+     <input type="text" class="form-input" id="chatInput" placeholder="Type a message..." style="flex:1;font-size:13px" onkeydown="if(event.key==='Enter')sendChat()"> <button class="btn-primary" style="padding:8px 12px" onclick="sendChat()"><i data-lucide="send" style="width:16px;height:16px"></i></button>
+    </div>
+   </div>
+  </div><!-- end #app -->
+  <script>
+/* =============================
+   DATA & STATE
+   ============================= */
+let currentUser = JSON.parse(localStorage.getItem('fest_user') || 'null');
+let authMode = 'login'; // login or signup
+let currentFilter = 'all';
+let feedbackRating = 0;
+let adminLoggedIn = false;
+
+// Default events data
+const defaultEvents = [
+  {id:'e1',name:'Nritya — Dance Battle',category:'cultural',emoji:'💃',desc:'Show your best moves in solo and group dance competitions.',seats:50,registered:38,date:'Mar 15, 2 PM',venue:'Main Stage'},
+  {id:'e2',name:'Swarang — Singing',category:'cultural',emoji:'🎤',desc:'Solo and duet singing across genres — classical, western, bollywood.',seats:40,registered:40,date:'Mar 16, 11 AM',venue:'Auditorium'},
+  {id:'e3',name:'CodeStorm — Hackathon',category:'technical',emoji:'💻',desc:'24-hour hackathon. Build, break, and ship real products.',seats:100,registered:72,date:'Mar 16, 9 AM',venue:'CS Lab'},
+  {id:'e4',name:'Quiz Quest',category:'technical',emoji:'🧠',desc:'Test your general knowledge across science, pop culture, and tech.',seats:60,registered:45,date:'Mar 15, 2 PM',venue:'Room 301'},
+  {id:'e5',name:'Slam Dunk — Basketball',category:'sports',emoji:'🏀',desc:'5v5 basketball tournament. Inter-college teams welcome.',seats:80,registered:64,date:'Mar 15, 4 PM',venue:'Sports Ground'},
+  {id:'e6',name:'Rangoli Art',category:'cultural',emoji:'🎨',desc:'Create stunning rangoli designs in a timed competition.',seats:30,registered:18,date:'Mar 17, 4 PM',venue:'Open Court'},
+  {id:'e7',name:'RoboWars',category:'technical',emoji:'🤖',desc:'Battle robots face off! Build and fight to the last bot standing.',seats:24,registered:24,date:'Mar 16, 2 PM',venue:'Mech Lab'},
+  {id:'e8',name:'Stand-Up Night',category:'cultural',emoji:'😂',desc:'Open mic comedy — make the audience laugh for 5 minutes of fame.',seats:35,registered:21,date:'Mar 15, 6 PM',venue:'Mini Auditorium'},
+  {id:'e9',name:'Football 7s',category:'sports',emoji:'⚽',desc:'Fast-paced 7-a-side football tournament on turf.',seats:70,registered:56,date:'Mar 17, 9 AM',venue:'Football Field'},
+];
+
+let events = JSON.parse(localStorage.getItem('fest_events') || 'null') || JSON.parse(JSON.stringify(defaultEvents));
+let registrations = JSON.parse(localStorage.getItem('fest_registrations') || '[]');
+let announcements = [
+  {text:'🎉 Early bird registrations close on March 10!',time:'2 hours ago'},
+  {text:'🏆 Prize pool increased to ₹5,00,000 this year!',time:'5 hours ago'},
+  {text:'🎵 Special guest DJ announced for closing night — stay tuned!',time:'1 day ago'},
+  {text:'📸 Photography contest added by popular demand.',time:'2 days ago'},
+];
+
+const faqData = [
+  {q:'Who can participate?',a:'Any college student with a valid ID card can participate. Some events allow inter-college teams.'},
+  {q:'Is there a registration fee?',a:'Most events are free. A few premium events like the Hackathon have a nominal ₹100 team fee.'},
+  {q:'Can I register for multiple events?',a:'Yes! As long as the timings don\'t clash, you can register for as many events as you like.'},
+  {q:'Where is the venue?',a:'All events take place at the NIT Campus — Main Auditorium, Sports Ground, and CS/Mech Labs.'},
+  {q:'Is accommodation provided for outstation participants?',a:'Yes, limited hostel accommodation is available on a first-come-first-served basis. Contact us to book.'},
+];
+
+const galleryItems = [
+  {color:'linear-gradient(135deg,#c084fc,#818cf8)',label:'Dance Finals 2024'},
+  {color:'linear-gradient(135deg,#f472b6,#c084fc)',label:'Hackathon Night'},
+  {color:'linear-gradient(135deg,#818cf8,#38bdf8)',label:'Battle of Bands'},
+  {color:'linear-gradient(135deg,#34d399,#818cf8)',label:'Sports Day'},
+  {color:'linear-gradient(135deg,#fbbf24,#f472b6)',label:'Rangoli Art'},
+  {color:'linear-gradient(135deg,#38bdf8,#34d399)',label:'Quiz Finals'},
+];
+
+const chatResponses = {
+  'events':  'We have 9+ events across Cultural, Technical, and Sports categories! Scroll to the Events section to explore them all. 🎪',
+  'schedule':'The fest runs March 15-17. Check the Schedule section for the detailed timetable! 📅',
+  'register':'Click any event card and hit "Register" to sign up. Make sure you\'re logged in first! ✍️',
+  'venue':   'All events are at the NIT Campus — Main Auditorium, Sports Ground, and Labs. 📍',
+  'fee':     'Most events are free! Only the Hackathon has a ₹100 team fee. 💰',
+  'contact': 'Email us at ecliptica@nitcollege.edu or call +91 98765 43210. 📞',
+  'help':    'I can help with: events, schedule, registration, venue, fees, and contact info. Just ask! 😊',
+  'hi':      'Hello! 👋 Welcome to Ecliptica 2025. How can I help you today?',
+  'hello':   'Hey there! 🎉 Excited about the fest? Ask me anything!',
+  'thanks':  'You\'re welcome! Have a great time at Ecliptica! 🌟',
+};
+
+/* =============================
+   ELEMENT SDK SETUP
+   ============================= */
+const defaultConfig = {
+  fest_name: 'CSMU',
+  fest_tagline: 'Culture, Creativity, and Celebration.',
+  hero_subtitle: 'Three days of electrifying performances, fierce competitions, and unforgettable memories at CSMU 2026.',
+  background_color: '#0a0a0f',
+  surface_color: '#15152080',
+  text_color: '#e8e6f0',
+  primary_action_color: '#c084fc',
+  secondary_action_color: '#818cf8',
+  font_family: 'Syne',
+  font_size: 16,
+};
+
+function applyConfig(cfg) {
+  const c = {...defaultConfig, ...cfg};
+  document.getElementById('navTitle').textContent = c.fest_name;
+  document.getElementById('heroTitle').innerHTML = `${c.fest_name} <span style="background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent">2025</span>`;
+  document.getElementById('heroTagline').textContent = c.fest_tagline;
+  document.getElementById('heroSubtitle').textContent = c.hero_subtitle;
+
+  // Colors
+  document.documentElement.style.setProperty('--bg', c.background_color);
+  document.documentElement.style.setProperty('--card', c.surface_color);
+  document.documentElement.style.setProperty('--text', c.text_color);
+  document.documentElement.style.setProperty('--accent', c.primary_action_color);
+  document.documentElement.style.setProperty('--accent2', c.secondary_action_color);
+
+  // Font
+  const font = c.font_family || defaultConfig.font_family;
+  document.querySelectorAll('h1,h2,h3,h4,h5,.countdown-num').forEach(el => {
+    el.style.fontFamily = `${font}, sans-serif`;
+  });
+
+  // Font size
+  const base = c.font_size || defaultConfig.font_size;
+  document.body.style.fontSize = base + 'px';
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (cfg) => applyConfig(cfg),
+    mapToCapabilities: (cfg) => ({
+      recolorables: [
+        { get:()=>cfg.background_color||defaultConfig.background_color, set:(v)=>{cfg.background_color=v;window.elementSdk.setConfig({background_color:v})} },
+        { get:()=>cfg.surface_color||defaultConfig.surface_color, set:(v)=>{cfg.surface_color=v;window.elementSdk.setConfig({surface_color:v})} },
+        { get:()=>cfg.text_color||defaultConfig.text_color, set:(v)=>{cfg.text_color=v;window.elementSdk.setConfig({text_color:v})} },
+        { get:()=>cfg.primary_action_color||defaultConfig.primary_action_color, set:(v)=>{cfg.primary_action_color=v;window.elementSdk.setConfig({primary_action_color:v})} },
+        { get:()=>cfg.secondary_action_color||defaultConfig.secondary_action_color, set:(v)=>{cfg.secondary_action_color=v;window.elementSdk.setConfig({secondary_action_color:v})} },
+      ],
+      borderables: [],
+      fontEditable: { get:()=>cfg.font_family||defaultConfig.font_family, set:(v)=>{cfg.font_family=v;window.elementSdk.setConfig({font_family:v})} },
+      fontSizeable: { get:()=>cfg.font_size||defaultConfig.font_size, set:(v)=>{cfg.font_size=v;window.elementSdk.setConfig({font_size:v})} },
+    }),
+    mapToEditPanelValues: (cfg) => new Map([
+      ['fest_name', cfg.fest_name || defaultConfig.fest_name],
+      ['fest_tagline', cfg.fest_tagline || defaultConfig.fest_tagline],
+      ['hero_subtitle', cfg.hero_subtitle || defaultConfig.hero_subtitle],
+    ]),
+  });
+}
+
+/* =============================
+   PERSISTENCE HELPERS
+   ============================= */
+function saveEvents(){ localStorage.setItem('fest_events', JSON.stringify(events)); }
+function saveRegistrations(){ localStorage.setItem('fest_registrations', JSON.stringify(registrations)); }
+
+/* =============================
+   COUNTDOWN TIMER
+   ============================= */
+function updateCountdown(){
+  const target = new Date('2026-03-15T09:00:00');
+  const now = new Date();
+  let diff = Math.max(0, target - now);
+  const d = Math.floor(diff/86400000); diff %= 86400000;
+  const h = Math.floor(diff/3600000); diff %= 3600000;
+  const m = Math.floor(diff/60000); diff %= 60000;
+  const s = Math.floor(diff/1000);
+  document.getElementById('cdDays').textContent = String(d).padStart(2,'0');
+  document.getElementById('cdHours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cdMins').textContent = String(m).padStart(2,'0');
+  document.getElementById('cdSecs').textContent = String(s).padStart(2,'0');
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+/* =============================
+   THEME TOGGLE
+   ============================= */
+function toggleTheme(){
+  document.body.classList.toggle('light-mode');
+  const icon = document.getElementById('themeIcon');
+  icon.setAttribute('data-lucide', document.body.classList.contains('light-mode') ? 'sun' : 'moon');
+  lucide.createIcons();
+}
+
+/* =============================
+   MOBILE MENU
+   ============================= */
+function toggleMobileMenu(){ document.getElementById('mobileMenu').classList.toggle('open'); }
+function closeMobileMenu(){ document.getElementById('mobileMenu').classList.remove('open'); }
+
+/* =============================
+   TOAST NOTIFICATIONS
+   ============================= */
+function showToast(msg, type='success'){
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}
+
+/* =============================
+   MODAL HELPERS
+   ============================= */
+function openModal(id){ document.getElementById(id).classList.add('active'); lucide.createIcons(); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+
+/* =============================
+   RENDER EVENTS
+   ============================= */
+function renderEvents(){
+  const grid = document.getElementById('eventsGrid');
+  const search = document.getElementById('eventSearch').value.toLowerCase();
+  const filtered = events.filter(e => {
+    const matchCat = currentFilter === 'all' || e.category === currentFilter;
+    const matchSearch = e.name.toLowerCase().includes(search) || e.desc.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+
+  grid.innerHTML = '';
+  if(filtered.length === 0){
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text2);padding:40px">No events found.</p>';
+    return;
+  }
+  filtered.forEach((e,i) => {
+    const isFull = e.registered >= e.seats;
+    const pct = Math.min(100, (e.registered/e.seats)*100);
+    const fillColor = isFull ? '#ef4444' : pct > 70 ? '#fbbf24' : '#22c55e';
+    const badgeClass = 'badge-'+e.category;
+    const isRegistered = currentUser && registrations.some(r => r.eventId === e.id && r.email === currentUser.email);
+
+    const card = document.createElement('div');
+    card.className = 'card stagger';
+    card.style.padding = '20px';
+    card.style.animationDelay = (i*60)+'ms';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
+        <span style="font-size:32px">${e.emoji}</span>
+        <span class="${badgeClass}" style="padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600">${e.category}</span>
+      </div>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:6px">${e.name}</h3>
+      <p style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px">${e.desc}</p>
+      <div style="display:flex;gap:12px;font-size:11px;color:var(--text2);margin-bottom:12px">
+        <span style="display:flex;align-items:center;gap:4px"><i data-lucide="calendar" style="width:12px;height:12px"></i>${e.date}</span>
+        <span style="display:flex;align-items:center;gap:4px"><i data-lucide="map-pin" style="width:12px;height:12px"></i>${e.venue}</span>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+          <span style="color:var(--text2)">${e.registered}/${e.seats} seats</span>
+          <span style="color:${fillColor};font-weight:600">${isFull?'FULL':Math.round(pct)+'%'}</span>
+        </div>
+        <div class="seat-bar"><div class="seat-fill" style="width:${pct}%;background:${fillColor}"></div></div>
+      </div>
+      ${isRegistered
+        ? '<button class="btn-secondary" style="width:100%;opacity:.6;cursor:default" disabled>✓ Registered</button>'
+        : isFull
+          ? '<button class="btn-secondary" style="width:100%;opacity:.5;cursor:default" disabled>Seats Full</button>'
+          : `<button class="btn-primary" style="width:100%" onclick="openRegModal('${e.id}')">Register</button>`
+      }
+    `;
+    grid.appendChild(card);
+  });
+
+  // Trigger stagger animations
+  requestAnimationFrame(()=>{
+    grid.querySelectorAll('.stagger').forEach(el=>el.classList.add('visible'));
+  });
+  lucide.createIcons();
+}
+
+function filterEvents(){ renderEvents(); }
+function setFilter(btn, filter){
+  currentFilter = filter;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEvents();
+}
+
+/* =============================
+   REGISTRATION
+   ============================= */
+function openRegModal(eventId){
+  if(!currentUser){ showToast('Please login first!','error'); showAuthModal(); return; }
+  const ev = events.find(e=>e.id===eventId);
+  if(!ev) return;
+  document.getElementById('regName').value = currentUser.name||'';
+  document.getElementById('regEmail').value = currentUser.email;
+  document.getElementById('regEvent').value = ev.name;
+  document.getElementById('regEventId').value = eventId;
+  openModal('regModal');
+}
+
+function scrollToRegistration(){ document.getElementById('events').scrollIntoView({behavior:'smooth'}); }
+
+function handleRegistration(e){
+  e.preventDefault();
+  const eventId = document.getElementById('regEventId').value;
+  const ev = events.find(x=>x.id===eventId);
+  if(!ev || ev.registered >= ev.seats){ showToast('Event is full!','error'); return; }
+  if(registrations.some(r=>r.eventId===eventId && r.email===currentUser.email)){ showToast('Already registered!','error'); return; }
+
+  registrations.push({
+    eventId, email:currentUser.email, name:document.getElementById('regName').value,
+    phone:document.getElementById('regPhone').value, timestamp:new Date().toISOString()
+  });
+  ev.registered++;
+  saveRegistrations(); saveEvents();
+  closeModal('regModal');
+  showToast('Successfully registered for ' + ev.name + '! 🎉');
+  renderEvents();
+}
+
+/* =============================
+   AUTH SYSTEM
+   ============================= */
+function showAuthModal(){
+  if(currentUser){ showDashboard(); return; }
+  authMode='login'; updateAuthUI(); openModal('authModal');
+}
+
+function toggleAuthMode(e){
+  e.preventDefault();
+  authMode = authMode==='login'?'signup':'login';
+  updateAuthUI();
+}
+
+function updateAuthUI(){
+  const isLogin = authMode==='login';
+  document.getElementById('authTitle').textContent = isLogin?'Login':'Sign Up';
+  document.getElementById('authSubmitBtn').textContent = isLogin?'Login':'Create Account';
+  document.getElementById('authToggleText').textContent = isLogin?"Don't have an account?":"Already have an account?";
+  document.getElementById('authToggleLink').textContent = isLogin?'Sign Up':'Login';
+  document.getElementById('authNameField').style.display = isLogin?'none':'block';
+}
+
+function handleAuth(e){
+  e.preventDefault();
+  const email = document.getElementById('authEmail').value;
+  const pass = document.getElementById('authPass').value;
+  const users = JSON.parse(localStorage.getItem('fest_users')||'[]');
+
+  if(authMode==='signup'){
+    const name = document.getElementById('authName').value;
+    if(!name){ showToast('Name is required','error'); return; }
+    if(users.find(u=>u.email===email)){ showToast('Email already registered','error'); return; }
+    const user = {name,email,pass};
+    users.push(user);
+    localStorage.setItem('fest_users',JSON.stringify(users));
+    currentUser = {name,email};
+    localStorage.setItem('fest_user',JSON.stringify(currentUser));
+    closeModal('authModal');
+    updateUserButton();
+    showToast('Account created! Welcome, '+name+' 🎉');
+  } else {
+    const user = users.find(u=>u.email===email && u.pass===pass);
+    if(!user){ showToast('Invalid credentials','error'); return; }
+    currentUser = {name:user.name,email:user.email};
+    localStorage.setItem('fest_user',JSON.stringify(currentUser));
+    closeModal('authModal');
+    updateUserButton();
+    showToast('Welcome back, '+user.name+'! 👋');
+    renderEvents();
+  }
+}
+
+function logoutUser(){
+  currentUser=null;
+  localStorage.removeItem('fest_user');
+  closeModal('dashModal');
+  updateUserButton();
+  showToast('Logged out successfully');
+  renderEvents();
+}
+
+function updateUserButton(){
+  const btn = document.getElementById('userBtnText');
+  btn.textContent = currentUser ? currentUser.name.split(' ')[0] : 'Login';
+}
+
+/* =============================
+   DASHBOARD
+   ============================= */
+function showDashboard(){
+  if(!currentUser){ showAuthModal(); return; }
+  const myRegs = registrations.filter(r=>r.email===currentUser.email);
+  let html = `<p style="font-size:14px;color:var(--text2);margin-bottom:16px">Welcome, <strong style="color:var(--text)">${currentUser.name}</strong></p>`;
+  html += `<h4 style="font-size:14px;font-weight:700;margin-bottom:10px">My Registrations (${myRegs.length})</h4>`;
+  if(myRegs.length===0) html+='<p style="font-size:13px;color:var(--text2)">No registrations yet. Go explore events!</p>';
+  else {
+    html += '<div style="display:flex;flex-direction:column;gap:8px">';
+    myRegs.forEach(r=>{
+      const ev = events.find(x=>x.id===r.eventId);
+      if(ev) html+=`<div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:600;font-size:13px">${ev.emoji} ${ev.name}</div><div style="font-size:11px;color:var(--text2)">${ev.date} • ${ev.venue}</div></div><span class="badge-${ev.category}" style="padding:3px 8px;border-radius:8px;font-size:10px">${ev.category}</span></div>`;
+    });
+    html+='</div>';
+  }
+  document.getElementById('dashContent').innerHTML = html;
+  openModal('dashModal');
+}
+
+/* =============================
+   ADMIN PANEL
+   ============================= */
+function showAdminPanel(){
+  if(!adminLoggedIn){
+    let html = `<form onsubmit="adminLogin(event)">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Admin credentials: admin@fest.com / admin123</p>
+      <div style="margin-bottom:10px"><label class="form-label">Email</label><input class="form-input" id="adminEmail" required></div>
+      <div style="margin-bottom:14px"><label class="form-label">Password</label><input type="password" class="form-input" id="adminPass" required></div>
+      <button type="submit" class="btn-primary" style="width:100%">Login as Admin</button>
+    </form>`;
+    document.getElementById('adminContent').innerHTML=html;
+    openModal('adminModal');
+    return;
+  }
+  renderAdminPanel();
+  openModal('adminModal');
+}
+
+function adminLogin(e){
+  e.preventDefault();
+  if(document.getElementById('adminEmail').value==='admin@fest.com' && document.getElementById('adminPass').value==='admin123'){
+    adminLoggedIn=true; showToast('Admin access granted 🔑'); renderAdminPanel();
+  } else showToast('Wrong credentials','error');
+}
+
+function renderAdminPanel(){
+  let html = `
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <button class="tab-btn active" onclick="adminTab(this,'events')">Events</button>
+    <button class="tab-btn" onclick="adminTab(this,'users')">Registrations</button>
+    <button class="tab-btn" onclick="adminTab(this,'add')">Add Event</button>
+    <button class="btn-secondary" style="margin-left:auto;font-size:12px" onclick="adminLoggedIn=false;closeModal('adminModal');showToast('Admin logged out')">Logout</button>
+  </div>
+  <div id="adminTabContent"></div>`;
+  document.getElementById('adminContent').innerHTML=html;
+  showAdminEvents();
+}
+
+function adminTab(btn,tab){
+  document.querySelectorAll('#adminContent .tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(tab==='events') showAdminEvents();
+  else if(tab==='users') showAdminUsers();
+  else showAdminAddEvent();
+}
+
+function showAdminEvents(){
+  let html='<div style="display:flex;flex-direction:column;gap:6px">';
+  events.forEach(e=>{
+    html+=`<div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+      <div><span style="font-weight:600;font-size:13px">${e.emoji} ${e.name}</span> <span style="font-size:11px;color:var(--text2)">(${e.registered}/${e.seats})</span></div>
+      <button class="btn-danger" onclick="deleteEvent('${e.id}')">Delete</button>
+    </div>`;
+  });
+  html+='</div>';
+  document.getElementById('adminTabContent').innerHTML=html;
+}
+
+function showAdminUsers(){
+  if(registrations.length===0){
+    document.getElementById('adminTabContent').innerHTML='<p style="font-size:13px;color:var(--text2)">No registrations yet.</p>'; return;
+  }
+  let html='<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Event</th><th>Date</th></tr></thead><tbody>';
+  registrations.forEach(r=>{
+    const ev=events.find(x=>x.id===r.eventId);
+    html+=`<tr><td>${r.name}</td><td>${r.email}</td><td>${ev?ev.name:'Deleted'}</td><td>${new Date(r.timestamp).toLocaleDateString()}</td></tr>`;
+  });
+  html+='</tbody></table></div>';
+  document.getElementById('adminTabContent').innerHTML=html;
+}
+
+function showAdminAddEvent(){
+  const html=`<form onsubmit="addAdminEvent(event)">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div><label class="form-label">Name</label><input class="form-input" id="aeN" required></div>
+      <div><label class="form-label">Emoji</label><input class="form-input" id="aeE" placeholder="🎭" required></div>
+      <div><label class="form-label">Category</label><select class="form-input" id="aeC"><option value="cultural">Cultural</option><option value="technical">Technical</option><option value="sports">Sports</option></select></div>
+      <div><label class="form-label">Seats</label><input type="number" class="form-input" id="aeS" value="50" required></div>
+      <div><label class="form-label">Date & Time</label><input class="form-input" id="aeD" placeholder="Mar 15, 2 PM" required></div>
+      <div><label class="form-label">Venue</label><input class="form-input" id="aeV" required></div>
+    </div>
+    <div style="margin-top:10px"><label class="form-label">Description</label><textarea class="form-input" id="aeDesc" rows="2" required></textarea></div>
+    <button type="submit" class="btn-primary" style="width:100%;margin-top:14px">Add Event</button>
+  </form>`;
+  document.getElementById('adminTabContent').innerHTML=html;
+}
+
+function addAdminEvent(e){
+  e.preventDefault();
+  events.push({
+    id:'e'+Date.now(), name:document.getElementById('aeN').value, category:document.getElementById('aeC').value,
+    emoji:document.getElementById('aeE').value, desc:document.getElementById('aeDesc').value,
+    seats:parseInt(document.getElementById('aeS').value), registered:0,
+    date:document.getElementById('aeD').value, venue:document.getElementById('aeV').value
+  });
+  saveEvents(); renderEvents(); showToast('Event added! 🎉'); showAdminEvents();
+}
+
+function deleteEvent(id){
+  events = events.filter(e=>e.id!==id);
+  saveEvents(); renderEvents(); showAdminEvents(); showToast('Event deleted');
+}
+
+/* =============================
+   ANNOUNCEMENTS
+   ============================= */
+function renderAnnouncements(){
+  const el = document.getElementById('announceList');
+  el.innerHTML = announcements.map(a=>`<div class="announce-item"><div>${a.text}</div><div class="time">${a.time}</div></div>`).join('');
+}
+
+/* =============================
+   GALLERY
+   ============================= */
+function renderGallery(){
+  const track = document.getElementById('galleryTrack');
+  track.innerHTML = galleryItems.map(g=>`<div class="gallery-item" style="background:${g.color}">${g.label}</div>`).join('');
+}
+function scrollGallery(dir){
+  const track = document.getElementById('galleryTrack');
+  track.scrollBy({left: dir*300, behavior:'smooth'});
+}
+
+/* =============================
+   FAQ
+   ============================= */
+function renderFAQ(){
+  const el = document.getElementById('faqList');
+  el.innerHTML = faqData.map((f,i)=>`
+    <div class="faq-item" id="faq${i}">
+      <div class="faq-header" onclick="toggleFAQ(${i})"><span>${f.q}</span><i data-lucide="chevron-down" style="width:16px;height:16px;transition:transform .3s"></i></div>
+      <div class="faq-body" id="faqBody${i}"><p>${f.a}</p></div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+function toggleFAQ(i){
+  const item = document.getElementById('faq'+i);
+  const body = document.getElementById('faqBody'+i);
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(x=>{x.classList.remove('open'); x.querySelector('.faq-body').classList.remove('open');});
+  if(!isOpen){ item.classList.add('open'); body.classList.add('open'); }
+}
+
+/* =============================
+   STAR RATING
+   ============================= */
+function renderStars(){
+  const el = document.getElementById('starRating');
+  el.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const s = document.createElement('span');
+    s.className = 'star' + (i<=feedbackRating?' active':'');
+    s.innerHTML = '★';
+    s.style.fontSize = '24px';
+    s.onclick = ()=>{ feedbackRating=i; renderStars(); };
+    el.appendChild(s);
+  }
+}
+
+function submitFeedback(e){
+  e.preventDefault();
+  const name = document.getElementById('fbName').value;
+  const msg = document.getElementById('fbMsg').value;
+  if(!feedbackRating){ showToast('Please select a rating','error'); return; }
+  showToast(`Thanks for your feedback, ${name}! ⭐ (${feedbackRating}/5)`);
+  e.target.reset(); feedbackRating=0; renderStars();
+}
+
+/* =============================
+   CHATBOT
+   ============================= */
+function toggleChatbot(){ document.getElementById('chatbot').classList.toggle('open'); }
+
+function sendChat(){
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value='';
+  addChatMsg(msg,'user');
+
+  const lower = msg.toLowerCase();
+  let response = "I'm not sure about that. Try asking about events, schedule, registration, venue, fees, or contact! 😊";
+  for(const [key, val] of Object.entries(chatResponses)){
+    if(lower.includes(key)){ response = val; break; }
+  }
+  setTimeout(()=>addChatMsg(response,'bot'), 500);
+}
+
+function addChatMsg(text,type){
+  const el = document.getElementById('chatMessages');
+  const d = document.createElement('div');
+  d.className = 'chat-msg '+type;
+  d.textContent = text;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+/* =============================
+   SCROLL ANIMATIONS
+   ============================= */
+function initScrollAnimations(){
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.1});
+  document.querySelectorAll('.stagger').forEach(el=>observer.observe(el));
+}
+
+// Navbar scroll effect
+window.addEventListener('scroll',()=>{
+  const app = document.getElementById('app');
+  document.getElementById('navbar').classList.toggle('scrolled', app.scrollTop > 50);
+},{capture:true});
+document.getElementById('app').addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled', document.getElementById('app').scrollTop > 50);
+});
+
+/* =============================
+   INIT
+   ============================= */
+function init(){
+  updateUserButton();
+  renderEvents();
+  renderAnnouncements();
+  renderGallery();
+  renderFAQ();
+  renderStars();
+  lucide.createIcons();
+  initScrollAnimations();
+
+  // Hide loader
+  setTimeout(()=>document.getElementById('loader').classList.add('hidden'), 600);
+}
+
+init();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e4dd5f3f67a3ee3',t:'MTc3NDk0NDE4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
